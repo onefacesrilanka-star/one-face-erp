@@ -5,15 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ONE FACE Deals - Ultimate ERP</title>
     
+    <!-- WhatsApp & Social Media Preview (Open Graph) -->
     <meta property="og:title" content="ONE FACE Deals - Ultimate ERP">
     <meta property="og:description" content="Factory Management, POS & Bag Calculator">
     <meta property="og:image" content="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg">
     <meta property="og:url" content="https://onefacedeals.com">
     <meta property="og:type" content="website">
 
+    <!-- Browser Tab Icon (Favicon) -->
     <link rel="icon" href="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg" type="image/jpeg">
     <link rel="apple-touch-icon" href="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg">
 
+    <!-- Web App / Add to Home Screen Setup -->
     <meta name="theme-color" content="#0f5132">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,7 +221,7 @@
     
     <div id="view-dashboard" class="app-view">
         <div class="page-header">📊 Dashboard</div>
-        <div style="padding:0 15px 15px 15px;"><select class="month-select" style="width:100%;" id="monthFilter" onchange="updateDashboard()"><option value="Jan">January</option><option value="Feb">February</option><option value="Mar">March</option><option value="Apr">April</option><option value="May" selected>May</option><option value="Jun">June</option><option value="Jul">July</option><option value="Aug">August</option><option value="Sep">September</option><option value="Oct">October</option><option value="Nov">November</option><option value="Dec">December</option></select></div>
+        <div style="padding:0 15px 15px 15px;"><select class="month-select" style="width:100%;" id="monthFilter" onchange="updateDashboard()"><option value="Jan">January</option><option value="Feb">February</option><option value="Mar">March</option><option value="Apr">April</option><option value="May">May</option><option value="Jun">June</option><option value="Jul">July</option><option value="Aug">August</option><option value="Sep">September</option><option value="Oct">October</option><option value="Nov">November</option><option value="Dec">December</option></select></div>
         <div class="dash-grid" style="padding-top:0;"><div class="dash-card sales"><span>Sales</span><span class="dash-val" id="dashSales">Rs. 0</span></div><div class="dash-card profit"><span>Profit</span><span class="dash-val" id="dashProfit">Rs. 0</span></div><div class="dash-card bags"><span>Bags</span><span class="dash-val" id="dashBags">0</span></div><div class="dash-card yearly"><span>Yearly Profit</span><span class="dash-val" id="dashYearly">Rs. 0</span></div></div>
     </div>
     
@@ -237,6 +240,7 @@
         <div class="page-header">👥 Staff</div><button class="add-btn-main" onclick="openModal('staffModal')">+ Add Staff</button><div class="list-container" id="staffList"></div>
     </div>
 
+    <!-- Modals -->
     <div class="modal-overlay" id="qtyModal">
         <div class="modal-content">
             <h3 id="modalItemName" style="margin-top:0; color: #0f5132;"></h3>
@@ -299,7 +303,7 @@
     <div class="modal-overlay" id="staffModal"><div class="modal-content"><h3 style="color:#0f5132; margin-top:0;">Add Staff</h3><div class="input-group"><input type="text" id="stName" placeholder="Name"></div><div class="input-group"><select id="stRole"><option>Printer</option><option>Cutter</option><option>Operator</option></select></div><div class="input-group"><input type="tel" id="stPhone" placeholder="Phone"></div><div class="input-group"><input type="number" id="stSalary" placeholder="Salary"></div><div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="saveStaff()">Save</button></div></div></div>
             
     <script>
-        // --- 🟢 Dynamic PWA Manifest Injection (Add to Home Screen) ---
+        // --- Dynamic PWA Manifest Injection ---
         const manifestData = {
             "name": "ONE FACE ERP System",
             "short_name": "OF Deals",
@@ -308,16 +312,8 @@
             "background_color": "#ffffff",
             "theme_color": "#0f5132",
             "icons": [
-                {
-                    "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg",
-                    "sizes": "192x192",
-                    "type": "image/jpeg"
-                },
-                {
-                    "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg",
-                    "sizes": "512x512",
-                    "type": "image/jpeg"
-                }
+                { "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg", "sizes": "192x192", "type": "image/jpeg" },
+                { "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg", "sizes": "512x512", "type": "image/jpeg" }
             ]
         };
         const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
@@ -326,12 +322,11 @@
         // 🔴 GOOGLE APPS SCRIPT URL 🔴
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyafDYBWE61s7jQTINXUug_92yjQ8A3OWqg2Yi6toeqlBWswhBYpyjW5RLRo2rGx4Tz/exec";
 
-        const BANK_DETAILS = `\n\nකරුණාකර ඔබගේ ඇණවුම තහවුරු කිරීම සඳහා පහත ගිණුමට මුදල් බැර කර, රිසිට් පතෙහි ඡායාරූපයක් (Slip/Screenshot) අප වෙත එවන්න.\n\nPlease deposit the payment to the following account to confirm your order and send us a photo of the receipt (Slip/Screenshot).\n\n🏦 *Bank:* Sampath Bank PLC\n🔢 *Account No:* 108052368305\n👤 *Account Name:* ONE FACE Deals\n📍 *Branch:* Hatton\n\n*සැ.යු :- ඔබගේ නම හෝ ව්‍යාපාරයෙ නම සඳහන් කර මුදල් යොමු කරන්න*`;
+        const BANK_DETAILS = `\n\n🏦 *Bank Details*\nBank: Sampath Bank PLC\nAccount No: 108052368305\nAccount Name: ONE FACE Deals\nBranch: Hatton\n\n*සැ.යු :- මුදල් යොමු කර රිසිට් පත අප වෙත එවන්න.*\n\n📞 *Contact Info:* 077 089 5001 (ONE FACE Deals)`;
 
         function showLoader(text) { document.getElementById('loaderText').innerText = text; document.getElementById('globalLoader').style.display = 'flex'; }
         function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
         
-        // --- 🟢 Cloud Save Fix (Added mode: 'no-cors' to fix browser blocking) ---
         async function sendToGoogleSheets(payload) { 
             try { 
                 await fetch(SCRIPT_URL, { 
@@ -345,6 +340,17 @@
         
         function getBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onload = () => resolve(reader.result.split(',')[1]); reader.onerror = error => reject(error); }); }
         function formatWA(phone) { let c = phone.replace(/\D/g, ''); if(c.startsWith('0')) c = '94' + c.substring(1); return c; }
+
+        // 🟢 NEW: Direct to WhatsApp Business App 🟢
+        function openWhatsApp(phone, msg) {
+            let isAndroid = /Android/i.test(navigator.userAgent);
+            if(isAndroid) {
+                // Forces WhatsApp Business to open on Android
+                window.location.href = `intent://send?phone=${phone}&text=${encodeURIComponent(msg)}#Intent;package=com.whatsapp.w4b;scheme=whatsapp;end;`;
+            } else {
+                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            }
+        }
 
         // --- Navigation ---
         function toggleSidebar() { document.getElementById('mainSidebar').classList.toggle('open'); let o = document.getElementById('sidebarOverlay'); o.style.display = o.style.display === 'block' ? 'none' : 'block'; }
@@ -363,7 +369,7 @@
         }
         function filterCategory(cat, btn) { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.product-card:not(.custom-card)').forEach(item => { item.style.display = (cat === 'All' || item.classList.contains('item-' + cat)) ? 'block' : 'none'; }); }
 
-        // --- 📐 Fabric Calculator & Handle Math ---
+        // --- 📐 Fabric Calculator ---
         function calculateFabric() {
             let w = parseFloat(document.getElementById('calcW').value)||0; let h = parseFloat(document.getElementById('calcH').value)||0; let g = parseFloat(document.getElementById('calcG').value)||0;
             let rollW = parseFloat(document.getElementById('calcRoll').value)||62.5; let qty = parseFloat(document.getElementById('calcQty').value)||0; let price = parseFloat(document.getElementById('calcPrice').value)||0;
@@ -372,11 +378,9 @@
                 let panelsPerRow = Math.max(1, Math.floor(rollW/panelW)); let pInches = Math.ceil((qty*2)/panelsPerRow) * panelH;
                 let stripsPerRow = Math.max(1, Math.floor(rollW/gussetW)); let sInches = Math.ceil(qty/stripsPerRow) * gussetL;
                 
-                // NEW: Handle calculation (17 inch x 2.5 inch, 2 pieces per bag)
                 let handlesPerRow = Math.max(1, Math.floor(rollW / 2.5));
                 let hInches = Math.ceil((qty * 2) / handlesPerRow) * 17;
 
-                // Total Calculation with Handles
                 let tMeters = (pInches + sInches + hInches) * 0.0254;
 
                 document.getElementById('resMPerBag').innerText = (tMeters/qty).toFixed(3)+" m"; document.getElementById('resTotalM').innerText = tMeters.toFixed(2)+" m"; document.getElementById('resTotalCost').innerText = "Rs. "+(tMeters*price).toLocaleString('en-IN', {maximumFractionDigits: 2});
@@ -440,7 +444,7 @@
         function cartChange(i, amt) { cart[i].qty += amt; if(cart[i].qty < 10) cart[i].qty = 10; cart[i].total = cart[i].qty * cart[i].price; renderCart(); updateCartBar(); }
         function cartRemove(i) { cart.splice(i, 1); renderCart(); updateCartBar(); }
 
-        // --- ORDER FLOW (Quotation, Confirm, Cancel, Completed) ---
+        // --- ORDER FLOW ---
         let activeOrders = JSON.parse(localStorage.getItem('of_active_orders')) || [];
         let completedOrders = JSON.parse(localStorage.getItem('of_completed_orders')) || [];
         let nextOrderId = parseInt(localStorage.getItem('of_next_id')) || 1400;
@@ -449,18 +453,25 @@
             if(cart.length===0) return alert("Cart empty");
             let name = document.getElementById('custName').value; let phone = document.getElementById('custPhone').value; let addr = document.getElementById('custAddress').value;
             if(!name || !phone) return alert("Name & Phone required!");
+            
+            let currentMonthStr = new Date().toLocaleString('en-US', { month: 'short' });
             let tAmt = cart.reduce((sum, i) => sum + i.total, 0);
             let oId = "ORD-0" + nextOrderId; nextOrderId++; localStorage.setItem('of_next_id', nextOrderId);
-            let orderObj = { id: oId, name: name, phone: phone, address: addr, items: [...cart], total: tAmt, status: 'pending', advance: 0, balance: tAmt, date: new Date().toLocaleDateString() };
+            
+            // Added month parameter
+            let orderObj = { id: oId, name: name, phone: phone, address: addr, items: [...cart], total: tAmt, status: 'pending', advance: 0, balance: tAmt, date: new Date().toLocaleDateString(), month: currentMonthStr };
             activeOrders.unshift(orderObj); localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
             
             let msg = `*QUOTATION - ONE FACE Deals*\n\n📦 *Order ID:* ${oId}\n👤 *Customer:* ${name}\n📍 *Address:* ${addr}\n\n🛍️ *Items:*\n`;
             cart.forEach((i, idx) => { msg += `${idx+1}. ${i.name} - ${i.qty}pcs (Rs.${i.total.toLocaleString()})\n`; });
             msg += `\n💰 *GRAND TOTAL: Rs. ${tAmt.toLocaleString()}*`;
-            msg += BANK_DETAILS; // Bank details added here
+            msg += BANK_DETAILS; 
             
             cart = []; updateCartBar(); document.getElementById('custName').value=""; document.getElementById('custPhone').value=""; document.getElementById('custAddress').value="";
-            switchView('view-orders'); window.open(`https://wa.me/${formatWA(phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            switchView('view-orders'); 
+            
+            // Send via WA Business
+            openWhatsApp(formatWA(phone), msg);
         }
 
         function renderOrders() {
@@ -525,18 +536,15 @@
             let logoItem = o.items.find(i => i.base64 && i.base64 !== "");
             if (logoItem) { payload.logoBase64 = logoItem.base64; payload.logoMimeType = logoItem.mimeType; payload.logoName = logoItem.fileName; }
             await sendToGoogleSheets(payload);
-            
-            let month = document.getElementById('monthFilter').value; if(!monthlyData[month]) monthlyData[month] = {sales:0, profit:0, bags:0};
-            monthlyData[month].sales += o.total; monthlyData[month].profit += (o.total * 0.3);
-            o.items.forEach(item => monthlyData[month].bags += item.qty); hideLoader();
+            hideLoader();
 
-            let msg = `*ORDER CONFIRMED - ONE FACE Deals* ✅\n\n📦 *Order ID:* ${o.id}\n💰 *Total:* Rs.${o.total.toLocaleString()}\n💵 *Advance Received:* Rs.${o.advance.toLocaleString()}\n⚖️ *Balance Due:* Rs.${o.balance.toLocaleString()}\n\nThank you! We will update you on the progress.`;
-            window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            let msg = `*ORDER CONFIRMED - ONE FACE Deals* ✅\n\n📦 *Order ID:* ${o.id}\n💰 *Total:* Rs.${o.total.toLocaleString()}\n💵 *Advance Received:* Rs.${o.advance.toLocaleString()}\n⚖️ *Balance Due:* Rs.${o.balance.toLocaleString()}\n\nThank you! We will update you on the progress.\n\n📞 *Contact Info:* 077 089 5001 (Business WhatsApp)`;
+            openWhatsApp(formatWA(o.phone), msg);
         }
 
         function sendWAUpdate(i, statusMsg) {
-            let o = activeOrders[i]; let msg = `*UPDATE: Order ${o.id}* 🔔\n\nHi ${o.name},\nStatus: *${statusMsg}*\n\nThank you! - ONE FACE Deals`;
-            window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            let o = activeOrders[i]; let msg = `*UPDATE: Order ${o.id}* 🔔\n\nHi ${o.name},\nStatus: *${statusMsg}*\n\nThank you! - ONE FACE Deals\n\n📞 *Contact Info:* 077 089 5001`;
+            openWhatsApp(formatWA(o.phone), msg);
         }
 
         let currTrackIdx = null;
@@ -551,9 +559,10 @@
             let msg = `*ORDER READY TO DISPATCH* ✅\n\nHi ${o.name},\nYour order ${o.id} is now complete and ready to dispatch!\n`;
             if(tracking.trim() !== "") msg += `📦 *Parcel Tracking Number:* ${tracking}\n`;
             msg += `\n💵 *Advance Paid:* Rs.${o.advance.toLocaleString()}\n⚖️ *Balance Due:* Rs.${o.balance.toLocaleString()} (Please settle the balance)`;
-            msg += BANK_DETAILS; // Bank details added here
+            msg += BANK_DETAILS; 
 
-            closeModals(); window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+            closeModals(); 
+            openWhatsApp(formatWA(o.phone), msg);
         }
 
         function markAsFullyPaid(i) {
@@ -565,24 +574,48 @@
                 localStorage.setItem('of_completed_orders', JSON.stringify(completedOrders));
                 renderOrders(); renderCompleted();
 
-                let waPhone = formatWA(o.phone);
-                let msg = `*PAYMENT RECEIVED* ✅\n\nHi ${o.name},\nWe have successfully received your full payment for order ${o.id}.\n\nThank you so much for choosing ONE FACE Deals! ❤️`;
-                window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+                let msg = `*PAYMENT RECEIVED* ✅\n\nHi ${o.name},\nWe have successfully received your full payment for order ${o.id}.\n\nThank you so much for choosing ONE FACE Deals! ❤️\n\n📞 *Contact Us:* 077 089 5001`;
+                openWhatsApp(formatWA(o.phone), msg);
             }
         }
 
-        // --- 🟢 Other Systems (Saved Locally to prevent data loss) ---
-        let monthlyData = {}; 
+        // --- 🟢 Auto-Calculating Dashboard 🟢 ---
+        function updateDashboard() {
+            let selectedMonth = document.getElementById('monthFilter').value;
+            let mSales = 0, mProfit = 0, mBags = 0, yProfit = 0;
+            
+            // Get all real orders (Confirmed active ones + Completed ones)
+            let allOrders = [...activeOrders.filter(o => o.status !== 'pending'), ...completedOrders];
+            
+            allOrders.forEach(o => {
+                let oMonth = o.month || "May"; // Fallback
+                
+                let oBags = 0;
+                if(o.items) o.items.forEach(item => oBags += item.qty);
+
+                // Assuming 30% profit from total sales
+                let oProfit = o.total * 0.30; 
+
+                yProfit += oProfit;
+
+                if(oMonth === selectedMonth) {
+                    mSales += o.total;
+                    mProfit += oProfit;
+                    mBags += oBags;
+                }
+            });
+
+            document.getElementById('dashSales').innerText = "Rs. " + mSales.toLocaleString('en-IN');
+            document.getElementById('dashProfit').innerText = "Rs. " + mProfit.toLocaleString('en-IN');
+            document.getElementById('dashBags').innerText = mBags.toLocaleString('en-IN');
+            document.getElementById('dashYearly').innerText = "Rs. " + yProfit.toLocaleString('en-IN');
+        }
+
+        // --- Other Systems ---
         let expenses = JSON.parse(localStorage.getItem('of_expenses')) || []; 
         let staff = JSON.parse(localStorage.getItem('of_staff')) || []; 
         let savingsHistory = JSON.parse(localStorage.getItem('of_savings')) || []; 
         let totalSavings = parseFloat(localStorage.getItem('of_total_savings')) || 0;
-
-        function updateDashboard() {
-            let month = document.getElementById('monthFilter').value; let data = monthlyData[month] || { sales: 0, profit: 0, bags: 0 };
-            document.getElementById('dashSales').innerText = "Rs. " + data.sales.toLocaleString(); document.getElementById('dashProfit').innerText = "Rs. " + data.profit.toLocaleString(); document.getElementById('dashBags').innerText = data.bags.toLocaleString();
-            let totalYearly = 0; for(let m in monthlyData) { totalYearly += monthlyData[m].profit; } document.getElementById('dashYearly').innerText = "Rs. " + totalYearly.toLocaleString();
-        }
 
         function openModal(id, type = null) {
             document.getElementById(id).style.display = 'flex';
@@ -595,8 +628,8 @@
             totalSavings += (type === 'Credit') ? amt : -amt; let dateStr = new Date().toLocaleDateString();
             
             savingsHistory.unshift({ type, amt, note, date: dateStr }); 
-            localStorage.setItem('of_savings', JSON.stringify(savingsHistory)); // Local Save
-            localStorage.setItem('of_total_savings', totalSavings); // Local Save
+            localStorage.setItem('of_savings', JSON.stringify(savingsHistory));
+            localStorage.setItem('of_total_savings', totalSavings);
             
             closeModals(); renderSavings();
             showLoader("Syncing Savings..."); let payload = { action: "addRecord", sheetName: "Savings", rowData: [dateStr, type, amt, note] }; await sendToGoogleSheets(payload); hideLoader();
@@ -608,7 +641,7 @@
             if(!amt) return; let dateStr = new Date().toLocaleDateString();
             
             expenses.unshift({ cat, amt, note, date: dateStr }); 
-            localStorage.setItem('of_expenses', JSON.stringify(expenses)); // Local Save
+            localStorage.setItem('of_expenses', JSON.stringify(expenses));
             
             closeModals(); renderExpenses();
             showLoader("Syncing Expense..."); let payload = { action: "addRecord", sheetName: "Expenses", rowData: [dateStr, cat, amt, note] }; await sendToGoogleSheets(payload); hideLoader();
@@ -620,7 +653,7 @@
             if(!name || !salary) return; 
             
             staff.push({ name, role, phone, salary }); 
-            localStorage.setItem('of_staff', JSON.stringify(staff)); // Local Save
+            localStorage.setItem('of_staff', JSON.stringify(staff));
             
             closeModals(); renderStaff(); document.getElementById('stName').value = ''; document.getElementById('stPhone').value = ''; document.getElementById('stSalary').value = '';
             showLoader("Syncing Staff Data..."); let payload = { action: "addRecord", sheetName: "Staff", rowData: [name, role, phone, salary] }; await sendToGoogleSheets(payload); hideLoader();
@@ -628,7 +661,16 @@
         function renderStaff() { let list = document.getElementById('staffList'); if(staff.length === 0) { list.innerHTML = `<p style="text-align:center; color:#888;">No staff added.</p>`; return; } list.innerHTML = staff.map(s => `<div class="list-item"><div><div style="font-weight:bold; font-size:15px; color:#0f5132;">👤 ${s.name}</div><div style="font-size:11px; color:#777; margin-bottom:5px;">${s.role} | ${s.phone}</div><div style="font-size:12px; font-weight:bold; color:#ff6b00;">Salary: Rs. ${parseInt(s.salary).toLocaleString()}</div></div><button style="background:#e2e8f0; border:none; padding:5px 10px; border-radius:5px; font-weight:bold;">Edit</button></div>`).join(''); }
 
         function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
-        updateDashboard();
+        
+        // 🟢 Auto-Select Current Month on App Load 🟢
+        document.addEventListener("DOMContentLoaded", () => {
+            let currentMonth = new Date().toLocaleString('en-US', { month: 'short' });
+            let dropdown = document.getElementById('monthFilter');
+            if(dropdown.querySelector(`option[value="${currentMonth}"]`)) {
+                dropdown.value = currentMonth;
+            }
+            updateDashboard();
+        });
     </script>   
 </body>
 </html>
