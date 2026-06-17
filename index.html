@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE FACE Deals - Ultimate ERP</title>
+    
+    <meta property="og:title" content="ONE FACE Deals - Ultimate ERP">
+    <meta property="og:description" content="Factory Management, POS & Bag Calculator">
+    <meta property="og:image" content="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg">
+    <meta property="og:url" content="https://onefacedeals.com">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg">
+
+    <meta name="theme-color" content="#0f5132">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" id="manifest-link">
+
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: #f7f9fc; color: #333; overflow-x: hidden; }
+
+        /* 🟢 Header & Sidebar */
+        .top-header { background-color: #ffffff; padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 15px; }
+        .menu-btn { font-size: 24px; color: #0f5132; cursor: pointer; background: none; border: none; }
+        .top-header h1 { margin: 0; font-size: 20px; font-weight: bold; color: #0f5132; }
+        .brand-logo { color: #ff6b00; }
+        
+        .sidebar { position: fixed; top: 0; left: -280px; width: 260px; height: 100%; background-color: #0f5132; color: white; transition: 0.3s ease-in-out; z-index: 2000; box-shadow: 5px 0 15px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow-y: auto;}
+        .sidebar.open { left: 0; }
+        .sidebar-header { padding: 20px; font-size: 20px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li { padding: 16px 20px; font-size: 15px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-menu li.active { background: #ff6b00; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1500; }
+        
+        /* 🟢 Loader */
+        #globalLoader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
+        .spinner { border: 5px solid #e2e8f0; border-top: 5px solid #ff6b00; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #loaderText { margin-top: 15px; font-weight: bold; color: #0f5132; }
+
+        /* 🟢 App Views */
+        .app-view { display: none; padding-bottom: 100px; }
+        .app-view.active { display: block; }
+        .page-header { padding: 15px; font-size: 18px; font-weight: bold; color: #0f5132; border-bottom: 2px dashed #ccc; margin-bottom: 15px; }
+
+        /* 🟢 POS Styles */
+        .categories-bar { display: flex; overflow-x: auto; padding: 15px; gap: 10px; }
+        .categories-bar::-webkit-scrollbar { display: none; }
+        .cat-btn { background: #fff; border: 1px solid #e2e8f0; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #64748b; cursor: pointer; white-space: nowrap; }
+        .cat-btn.active { background: #0f5132; color: #fff; border-color: #0f5132; }
+        
+        .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
+        .product-card { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #edf2f7; text-align: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.03); }
+        .product-card:active { transform: scale(0.98); }
+        .custom-card { border: 2px dashed #ff6b00; background-color: #fffaf5; }
+        .product-price { font-size: 16px; font-weight: bold; color: #ff6b00; margin-top: 5px; }
+
+        /* 🟢 Common Elements */
+        .input-group { margin-bottom: 12px; text-align: left; }
+        .input-group label { font-size: 12px; font-weight: bold; color: #555; display: block; margin-bottom: 4px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit;}
+        .add-btn-main { width: calc(100% - 30px); margin: 15px; background: #ff6b00; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; }
+        .list-container { padding: 0 15px; }
+        .list-item { background: white; padding: 12px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* 🟢 Order Cards */
+        .order-card { background: white; padding: 15px; border-radius: 10px; border: 1px solid #ccc; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
+        .order-header { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
+        .status-badge { background: #e2e8f0; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+        .status-pending { background: #fef08a; color: #b45309; }
+        .status-confirmed { background: #bbf7d0; color: #166534; }
+        .btn-action { background: #0f5132; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 5px;}
+        .progress-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; }
+        .prog-btn { background: #e2e8f0; border: none; padding: 5px; border-radius: 4px; font-size: 10px; font-weight: bold; color: #333; }
+        .prog-btn:active { background: #ff6b00; color: white; }
+
+        /* 🟢 Dashboard & Savings */
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
+        .dash-card { padding: 15px; border-radius: 12px; color: white; text-align: center; }
+        .dash-card.sales { background: #0f5132; }
+        .dash-card.profit { background: #ff6b00; }
+        .dash-card.bags { background: #2563eb; }
+        .dash-card.yearly { background: #333; grid-column: span 2; }
+        .dash-card.savings { background: linear-gradient(135deg, #10b981, #059669); grid-column: span 2; box-shadow: 0 4px 15px rgba(16,185,129,0.3);}
+        .dash-val { font-size: 20px; font-weight: bold; display: block; margin-top: 5px; }
+        .savings-btns { display: flex; gap: 10px; padding: 0 15px 15px 15px; }
+        .btn-credit { flex: 1; background: #0f5132; color: white; padding: 15px; border-radius: 12px; border: none; font-weight: bold; }
+        .btn-debit { flex: 1; background: #d32f2f; color: white; padding: 15px; border-radius: 12px; border: none; font-weight: bold; }
+        .item-val { font-weight: bold; color: #d32f2f; }
+        .item-val.plus { color: #0f5132; }
+
+        /* 🟢 Cart specific */
+        .cart-item { display: flex; justify-content: space-between; background: #fff; padding: 10px; border-bottom: 1px solid #eee; align-items: center;}
+        .cart-qty-ctrl { display: flex; align-items: center; gap: 8px; }
+        .cart-qty-btn { background: #ddd; border: none; width: 25px; height: 25px; border-radius: 4px; font-weight: bold; }
+        .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0f5132; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-top-left-radius: 20px; border-top-right-radius: 20px; }
+
+        /* 🟢 Modals */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 3000; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 85%; max-height: 85vh; overflow-y: auto; border-radius: 15px; padding: 20px; text-align: center;}
+        .qty-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin: 15px 0; }
+        .qty-btn { background: #0f5132; color: white; border: none; width: 40px; height: 40px; border-radius: 10px; font-size: 24px; font-weight: bold; }
+        .qty-input { width: 80px; height: 40px; text-align: center; font-size: 18px; font-weight: bold; border: 1px solid #ccc; border-radius: 10px; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: white; font-weight: bold;}
+        .btn-save { flex: 1; padding: 12px; border-radius: 10px; border: none; background: #ff6b00; color: white; font-weight: bold; }
+        .live-price-box { background: #fff3e0; padding: 10px; border-radius: 8px; border: 1px dashed #ff6b00; text-align: left; font-size: 13px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div id="globalLoader"><div class="spinner"></div><p id="loaderText">Processing...</p></div>
+
+    <header class="top-header">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <h1><span>ONE FACE <span class="brand-logo">Deals</span></span></h1>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="mainSidebar">
+        <div class="sidebar-header"><span>Factory ERP</span><button style="background:none; border:none; color:#ff6b00; font-size:24px;" onclick="toggleSidebar()">×</button></div>
+        <ul class="sidebar-menu">
+            <li onclick="switchView('view-pos')" class="active" id="menu-pos">🛒 POS Catalog</li>
+            <li onclick="switchView('view-cart')" id="menu-cart">🛍️ Cart & Quotation</li>
+            <li onclick="switchView('view-orders')" id="menu-orders">📦 Active Orders</li>
+            <li onclick="switchView('view-completed')" id="menu-completed">✅ Completed Orders</li>            
+            <li onclick="switchView('view-calc')" id="menu-calc">📐 Fabric Calculator</li>
+            <li onclick="switchView('view-dashboard')" id="menu-dashboard">📊 Dashboard</li>
+            <li onclick="switchView('view-savings')" id="menu-savings">💰 Savings Account</li>
+            <li onclick="switchView('view-expenses')" id="menu-expenses">💸 Expenses</li>
+            <li onclick="switchView('view-staff')" id="menu-staff">👥 Staff & Salary</li>
+        </ul>
+    </div>
+
+    <div id="view-pos" class="app-view active">
+        <div class="categories-bar">
+            <button class="cat-btn active" onclick="filterCategory('All', this)">All Bags</button>
+            <button class="cat-btn" onclick="filterCategory('Mini', this)">Mini Bags</button>
+            <button class="cat-btn" onclick="filterCategory('Market', this)">Market Bags</button>
+            <button class="cat-btn" onclick="filterCategory('Cake', this)">Cake Bags</button>
+        </div>
+        <main class="products-grid">
+            <div class="product-card custom-card" onclick="openCustomModal()">
+                <div style="font-size:30px;">✨</div><div style="font-size:12px; font-weight:bold; color:#ff6b00;">Custom Size & Print</div><div class="product-price">Calculate</div>
+            </div>
+            
+            <div class="product-card item-Mini" onclick="openQtyModal('Compact Gift Bag', 44, '6x8x3')"><div style="font-size:30px;">🛍️</div><div style="font-size:12px; font-weight:bold;">Compact Gift (6x8x3)</div><div class="product-price">Rs. 44</div></div>
+            <div class="product-card item-Mini" onclick="openQtyModal('Classic Mini Bag', 49, '8x10x3')"><div style="font-size:30px;">🛍️</div><div style="font-size:12px; font-weight:bold;">Classic Mini (8x10x3)</div><div class="product-price">Rs. 49</div></div>
+            <div class="product-card item-Mini" onclick="openQtyModal('Everyday Mini Bag', 64, '10x12x4')"><div style="font-size:30px;">🛍️</div><div style="font-size:12px; font-weight:bold;">Everyday Mini (10x12x4)</div><div class="product-price">Rs. 64</div></div>
+            <div class="product-card item-Mini" onclick="openQtyModal('Premium Mini Box', 69, '10x12x5')"><div style="font-size:30px;">🛍️</div><div style="font-size:12px; font-weight:bold;">Premium Mini Box (10x12x5)</div><div class="product-price">Rs. 69</div></div>
+            
+            <div class="product-card item-Market" onclick="openQtyModal('Standard Market', 79, '15x13x6')"><div style="font-size:30px;">👜</div><div style="font-size:12px; font-weight:bold;">Standard Market (15x13x6)</div><div class="product-price">Rs. 79</div></div>
+            <div class="product-card item-Market" onclick="openQtyModal('Large Market Bag', 89, '17x15x5')"><div style="font-size:30px;">👜</div><div style="font-size:12px; font-weight:bold;">Large Market (17x15x5)</div><div class="product-price">Rs. 89</div></div>
+            <div class="product-card item-Market" onclick="openQtyModal('Jumbo Shopping Bag', 104, '17x15x8')"><div style="font-size:30px;">👜</div><div style="font-size:12px; font-weight:bold;">Jumbo Shopping (17x15x8)</div><div class="product-price">Rs. 104</div></div>
+            <div class="product-card item-Market" onclick="openQtyModal('Super Jumbo Bag', 114, '17x15x10')"><div style="font-size:30px;">👜</div><div style="font-size:12px; font-weight:bold;">Super Jumbo (17x15x10)</div><div class="product-price">Rs. 114</div></div>
+            
+            <div class="product-card item-Cake" onclick="openQtyModal('Cake Box Bag', 64, '10x7x10')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Cake Box Bag (10x7x10)</div><div class="product-price">Rs. 64</div></div>
+            <div class="product-card item-Cake" onclick="openQtyModal('Cake Box Bag', 69, '11x7x11')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Cake Box Bag (11x7x11)</div><div class="product-price">Rs. 69</div></div>
+            <div class="product-card item-Cake" onclick="openQtyModal('Square Cake Bag', 74, '10x10x10')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Square Cake Bag (10x10x10)</div><div class="product-price">Rs. 74</div></div>
+            <div class="product-card item-Cake" onclick="openQtyModal('Large Cake Bag', 84, '13x7x13')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Large Cake Bag (13x7x13)</div><div class="product-price">Rs. 84</div></div>
+            <div class="product-card item-Cake" onclick="openQtyModal('Square Cake Bag', 109, '13x13x13')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Square Cake Bag (13x13x13)</div><div class="product-price">Rs. 109</div></div>
+            <div class="product-card item-Cake" onclick="openQtyModal('Giant Cake Bag', 124, '15x12x15')"><div style="font-size:30px;">🎂</div><div style="font-size:12px; font-weight:bold;">Giant Cake Bag (15x12x15)</div><div class="product-price">Rs. 124</div></div>
+        </main>
+        
+        <div class="cart-bar" id="cartBar">
+            <div><div id="cartCount">0 Bags</div><div id="cartTotal" style="font-weight:bold; font-size:18px;">Rs. 0</div></div>
+            <button style="background:#ff6b00; color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:bold;" onclick="switchView('view-cart')">View Cart</button>
+        </div>
+    </div>
+
+    <div id="view-cart" class="app-view">
+        <div class="page-header">🛍️ Cart & Checkout</div>
+        <div id="cartItemsContainer" style="padding: 0 15px; margin-bottom: 20px;"></div>
+        <div style="padding: 0 15px;">
+            <div style="background: #fff; padding: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <h3 style="margin-top:0; color:#0f5132;">Customer Details</h3>
+                <div class="input-group"><label>Customer Name</label><input type="text" id="custName" placeholder="Full name"></div>
+                <div class="input-group"><label>WhatsApp Number</label><input type="tel" id="custPhone" placeholder="077XXXXXXX"></div>
+                <div class="input-group"><label>Delivery Address</label><textarea id="custAddress" rows="2"></textarea></div>
+                <h2 style="color:#d32f2f; text-align:right;" id="cartFinalTotalDisplay">Total: Rs. 0</h2>
+                <button class="btn-action" style="background:#ff6b00;" onclick="createQuotation()">📤 Send Initial Quotation</button>
+                <p style="font-size:10px; text-align:center; color:#777; margin-top:5px;">(Does not sync to cloud yet. Syncs on Confirm)</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-orders" class="app-view">
+        <div class="page-header">📦 Active Orders & Tracking</div>        
+        <div id="activeOrdersContainer" style="padding: 0 15px;"></div>
+    </div>
+
+    <div id="view-completed" class="app-view">
+        <div class="page-header">✅ Completed Orders</div>        
+        <div id="completedOrdersContainer" style="padding: 0 15px;"></div>
+    </div>
+
+    <div id="view-calc" class="app-view">
+        <div class="page-header">📐 Fabric Material Calculator</div>
+        <div style="padding: 0 15px;">
+            <div style="background: white; padding: 15px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px;">
+                <div class="input-group"><label>Bag Size: W x H x Gusset</label><div style="display: flex; gap: 5px;"><input type="number" id="calcW" placeholder="W" oninput="calculateFabric()"><input type="number" id="calcH" placeholder="H" oninput="calculateFabric()"><input type="number" id="calcG" placeholder="G" oninput="calculateFabric()"></div></div>
+                <div class="input-group"><label>Roll Width</label><input type="number" id="calcRoll" value="62.5" oninput="calculateFabric()"></div>
+                <div class="input-group"><label>Qty</label><input type="number" id="calcQty" oninput="calculateFabric()"></div>
+                <div class="input-group"><label>Price/m</label><input type="number" id="calcPrice" oninput="calculateFabric()"></div>
+            </div>
+            <div class="dash-grid" style="padding: 0; gap: 10px;">
+                <div class="dash-card sales" style="grid-column: span 2; background: #333;"><span style="font-size:12px;">Fabric per Bag</span><span class="dash-val" id="resMPerBag">0.000 m</span></div>
+                <div class="dash-card bags" style="grid-column: span 2;"><span style="font-size:12px;">Total Fabric</span><span class="dash-val" id="resTotalM">0.00 m</span></div>
+                <div class="dash-card profit" style="grid-column: span 2;"><span style="font-size:12px;">Total Cost</span><span class="dash-val" id="resTotalCost">Rs. 0.00</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="view-dashboard" class="app-view">
+        <div class="page-header">📊 Dashboard</div>
+        <div style="padding:0 15px 15px 15px;"><select class="month-select" style="width:100%;" id="monthFilter" onchange="updateDashboard()"><option value="Jan">January</option><option value="Feb">February</option><option value="Mar">March</option><option value="Apr">April</option><option value="May" selected>May</option><option value="Jun">June</option><option value="Jul">July</option><option value="Aug">August</option><option value="Sep">September</option><option value="Oct">October</option><option value="Nov">November</option><option value="Dec">December</option></select></div>
+        <div class="dash-grid" style="padding-top:0;"><div class="dash-card sales"><span>Sales</span><span class="dash-val" id="dashSales">Rs. 0</span></div><div class="dash-card profit"><span>Profit</span><span class="dash-val" id="dashProfit">Rs. 0</span></div><div class="dash-card bags"><span>Bags</span><span class="dash-val" id="dashBags">0</span></div><div class="dash-card yearly"><span>Yearly Profit</span><span class="dash-val" id="dashYearly">Rs. 0</span></div></div>
+    </div>
+    
+    <div id="view-savings" class="app-view">
+        <div class="page-header">💰 Savings Account</div>
+        <div class="dash-grid"><div class="dash-card savings"><span style="font-size:14px;">Total Balance</span><span class="dash-val" style="font-size:32px;" id="savingsBalDisplay">Rs. 0</span></div></div>
+        <div class="savings-btns"><button class="btn-credit" onclick="openModal('savingsModal', 'Credit')">➕ Add</button><button class="btn-debit" onclick="openModal('savingsModal', 'Debit')">➖ Take</button></div>
+        <div class="list-container" id="savingsList"></div>
+    </div>
+    
+    <div id="view-expenses" class="app-view">
+        <div class="page-header">💸 Expenses</div><button class="add-btn-main" onclick="openModal('expenseModal')">+ Add Expense</button><div class="list-container" id="expenseList"></div>
+    </div>
+    
+    <div id="view-staff" class="app-view">
+        <div class="page-header">👥 Staff</div><button class="add-btn-main" onclick="openModal('staffModal')">+ Add Staff</button><div class="list-container" id="staffList"></div>
+    </div>
+
+    <div class="modal-overlay" id="qtyModal">
+        <div class="modal-content">
+            <h3 id="modalItemName" style="margin-top:0; color: #0f5132;"></h3>
+            <p style="color: #ff6b00; font-weight: bold; font-size: 18px; margin-bottom: 5px;" id="modalItemPrice"></p>
+            <div class="input-group" style="background: #f8fafc; padding: 10px; border-radius: 8px;"><label>🎨 Upload Logo</label><input type="file" id="itemLogo" style="font-size: 12px;"></div>
+            <div class="qty-controls"><button class="qty-btn" onclick="changeQty(-50)">-</button><input type="number" id="selectedQty" class="qty-input" value="100" oninput="updateLiveTotal()"><button class="qty-btn" onclick="changeQty(50)">+</button></div>
+            <div class="live-price-box"><div id="liveSubtotal">Subtotal: Rs. 0</div><div id="liveDiscount" style="color: #d32f2f; margin: 3px 0;">Discount: Rs. 0</div><div id="liveFinalTotal" style="font-size: 16px; font-weight: bold; color: #0f5132;">Final Total: Rs. 0</div></div>
+            <div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="addToCart()">Add to Cart</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmOrderModal">
+        <div class="modal-content">
+            <h3 style="color:#0f5132; margin-top:0;">Confirm Order & Sync</h3>
+            <p id="co-id" style="font-weight:bold; font-size:14px; margin-bottom:10px;"></p>
+            <h2 id="co-total" style="color:#d32f2f; margin-top:0;"></h2>
+            <div class="input-group"><label>Advance Payment (Rs.)</label><input type="number" id="co-advance" placeholder="e.g. 5000" oninput="calcBalance()"></div>
+            <div class="input-group"><label>Balance (Rs.)</label><input type="number" id="co-balance" readonly style="background:#eee; font-weight:bold; color:#d32f2f;"></div>
+            <div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="processOrderConfirmation()">Sync to Cloud</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="trackingModal">
+        <div class="modal-content">
+            <h3 style="color:#0f5132; margin-top:0;">Order Completed ✅</h3>
+            <p id="track-order-id" style="font-weight:bold; font-size:14px; margin-bottom:10px;"></p>
+            <div class="input-group"><label>Parcel Tracking Number</label><input type="text" id="trackNo" placeholder="e.g. DOMEX-12345678"></div>
+            <div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" style="background: #0f5132;" onclick="sendDoneMessage()">Send Final Update</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="customModal">
+        <div class="modal-content">
+            <h3 style="color:#0f5132; margin-top:0;">Custom Bag Calculator</h3>
+            <div class="input-group">
+                <label>Bag Type (For correct price/discount)</label>
+                <select id="c-type" onchange="calcCustom()">
+                    <option value="Mini">Mini Bag</option>
+                    <option value="Market">Market / Cake Bag</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Size (Inches): W x H x G</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="number" id="c-w" placeholder="W" oninput="calcCustom()">
+                    <input type="number" id="c-h" placeholder="H" oninput="calcCustom()">
+                    <input type="number" id="c-g" placeholder="G" oninput="calcCustom()">
+                </div>
+            </div>
+            <div id="c-error-msg" style="color: #d32f2f; font-size: 11px; margin-top: 8px; font-weight: bold; display: none;"></div>
+            <div style="font-size:24px; font-weight:bold; color:#ff6b00; margin:10px 0;" id="c-price-display">Rs. 0</div>
+            <div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="addCustomToCart()">Next</button></div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="savingsModal"><div class="modal-content"><h3 id="savModalTitle" style="margin-top:0;">Savings</h3><input type="hidden" id="savType"><div class="input-group"><input type="number" id="savAmt" placeholder="Amount (Rs.)"></div><div class="input-group"><input type="text" id="savNote" placeholder="Note"></div><div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" id="savBtnAction" onclick="saveSavings()">Confirm</button></div></div></div>
+    
+    <div class="modal-overlay" id="expenseModal"><div class="modal-content"><h3 style="color:#d32f2f; margin-top:0;">Add Expense</h3><div class="input-group"><select id="expCat"><option>Salary</option><option>Fabric Cost</option><option>Paint & Other</option><option>Other / Utility</option></select></div><div class="input-group"><input type="number" id="expAmt" placeholder="Amount (Rs.)"></div><div class="input-group"><input type="text" id="expNote" placeholder="Note"></div><div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" style="background:#d32f2f;" onclick="saveExpense()">Save</button></div></div></div>
+    
+    <div class="modal-overlay" id="staffModal"><div class="modal-content"><h3 style="color:#0f5132; margin-top:0;">Add Staff</h3><div class="input-group"><input type="text" id="stName" placeholder="Name"></div><div class="input-group"><select id="stRole"><option>Printer</option><option>Cutter</option><option>Operator</option></select></div><div class="input-group"><input type="tel" id="stPhone" placeholder="Phone"></div><div class="input-group"><input type="number" id="stSalary" placeholder="Salary"></div><div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="saveStaff()">Save</button></div></div></div>
+            
+    <script>
+        // --- 🟢 Dynamic PWA Manifest Injection (Add to Home Screen) ---
+        const manifestData = {
+            "name": "ONE FACE ERP System",
+            "short_name": "OF Deals",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#0f5132",
+            "icons": [
+                {
+                    "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg",
+                    "sizes": "192x192",
+                    "type": "image/jpeg"
+                },
+                {
+                    "src": "https://i.ibb.co/6Jy2TP3J/GENEX-LK-20260504-103305-0000.jpg",
+                    "sizes": "512x512",
+                    "type": "image/jpeg"
+                }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+        document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+        // 🔴 GOOGLE APPS SCRIPT URL 🔴
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyafDYBWE61s7jQTINXUug_92yjQ8A3OWqg2Yi6toeqlBWswhBYpyjW5RLRo2rGx4Tz/exec";
+
+        const BANK_DETAILS = `\n\nකරුණාකර ඔබගේ ඇණවුම තහවුරු කිරීම සඳහා පහත ගිණුමට මුදල් බැර කර, රිසිට් පතෙහි ඡායාරූපයක් (Slip/Screenshot) අප වෙත එවන්න.\n\nPlease deposit the payment to the following account to confirm your order and send us a photo of the receipt (Slip/Screenshot).\n\n🏦 *Bank:* Sampath Bank PLC\n🔢 *Account No:* 108052368305\n👤 *Account Name:* ONE FACE Deals\n📍 *Branch:* Hatton\n\n*සැ.යු :- ඔබගේ නම හෝ ව්‍යාපාරයෙ නම සඳහන් කර මුදල් යොමු කරන්න*`;
+
+        function showLoader(text) { document.getElementById('loaderText').innerText = text; document.getElementById('globalLoader').style.display = 'flex'; }
+        function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
+        
+        // --- 🟢 Cloud Save Fix (Added mode: 'no-cors' to fix browser blocking) ---
+        async function sendToGoogleSheets(payload) { 
+            try { 
+                await fetch(SCRIPT_URL, { 
+                    method: 'POST', 
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, 
+                    body: JSON.stringify(payload) 
+                }); 
+            } catch(e) { console.error("Cloud Save Error:", e); } 
+        }
+        
+        function getBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onload = () => resolve(reader.result.split(',')[1]); reader.onerror = error => reject(error); }); }
+        function formatWA(phone) { let c = phone.replace(/\D/g, ''); if(c.startsWith('0')) c = '94' + c.substring(1); return c; }
+
+        // --- Navigation ---
+        function toggleSidebar() { document.getElementById('mainSidebar').classList.toggle('open'); let o = document.getElementById('sidebarOverlay'); o.style.display = o.style.display === 'block' ? 'none' : 'block'; }
+        function switchView(viewId) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active')); document.getElementById(viewId).classList.add('active');
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active')); document.getElementById('menu-' + viewId.replace('view-', '')).classList.add('active');
+            document.getElementById('cartBar').style.display = (viewId === 'view-pos') ? 'flex' : 'none';
+            toggleSidebar();
+            if(viewId === 'view-cart') renderCart();
+            if(viewId === 'view-orders') renderOrders();
+            if(viewId === 'view-completed') renderCompleted();
+            if(viewId === 'view-dashboard') updateDashboard();
+            if(viewId === 'view-expenses') renderExpenses();
+            if(viewId === 'view-staff') renderStaff();
+            if(viewId === 'view-savings') renderSavings();
+        }
+        function filterCategory(cat, btn) { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.product-card:not(.custom-card)').forEach(item => { item.style.display = (cat === 'All' || item.classList.contains('item-' + cat)) ? 'block' : 'none'; }); }
+
+        // --- 📐 Fabric Calculator & Handle Math ---
+        function calculateFabric() {
+            let w = parseFloat(document.getElementById('calcW').value)||0; let h = parseFloat(document.getElementById('calcH').value)||0; let g = parseFloat(document.getElementById('calcG').value)||0;
+            let rollW = parseFloat(document.getElementById('calcRoll').value)||62.5; let qty = parseFloat(document.getElementById('calcQty').value)||0; let price = parseFloat(document.getElementById('calcPrice').value)||0;
+            if(w>0 && h>0 && qty>0){
+                let panelW = w; let panelH = h+1; let gussetW = g+1; let gussetL = w + (panelH*2);
+                let panelsPerRow = Math.max(1, Math.floor(rollW/panelW)); let pInches = Math.ceil((qty*2)/panelsPerRow) * panelH;
+                let stripsPerRow = Math.max(1, Math.floor(rollW/gussetW)); let sInches = Math.ceil(qty/stripsPerRow) * gussetL;
+                
+                // NEW: Handle calculation (17 inch x 2.5 inch, 2 pieces per bag)
+                let handlesPerRow = Math.max(1, Math.floor(rollW / 2.5));
+                let hInches = Math.ceil((qty * 2) / handlesPerRow) * 17;
+
+                // Total Calculation with Handles
+                let tMeters = (pInches + sInches + hInches) * 0.0254;
+
+                document.getElementById('resMPerBag').innerText = (tMeters/qty).toFixed(3)+" m"; document.getElementById('resTotalM').innerText = tMeters.toFixed(2)+" m"; document.getElementById('resTotalCost').innerText = "Rs. "+(tMeters*price).toLocaleString('en-IN', {maximumFractionDigits: 2});
+            } else { document.getElementById('resMPerBag').innerText = "0.000 m"; document.getElementById('resTotalM').innerText = "0.00 m"; document.getElementById('resTotalCost').innerText = "Rs. 0.00"; }
+        }
+
+        // --- Custom Bag Logic ---
+        function getPsychologicalPrice(val) { let rounded = Math.round(val); let rem = rounded % 10; if (rem <= 1) return rounded - rem - 1; if (rem <= 6) return rounded - rem + 4; return rounded - rem + 9; }
+        function openCustomModal() { document.getElementById('c-w').value = ''; document.getElementById('c-h').value = ''; document.getElementById('c-g').value = ''; document.getElementById('c-price-display').innerText = 'Rs. 0'; document.getElementById('c-error-msg').style.display = 'none'; document.getElementById('customModal').style.display='flex'; }
+
+        function calcCustom() {
+            let w = parseFloat(document.getElementById('c-w').value) || 0; let h = parseFloat(document.getElementById('c-h').value) || 0; let g = parseFloat(document.getElementById('c-g').value) || 0; 
+            let type = document.getElementById('c-type').value; let errorDiv = document.getElementById('c-error-msg'); errorDiv.style.display = "none";
+            if (w > 0 && h > 0 && g >= 0) {
+                if ((type === "Market" || type === "Cake") && (w <= 11 && h <= 12)) { errorDiv.innerHTML = "⚠️ මෙය කුඩා සයිස් එකක් බැවින්, 'Mini Bag' ලෙස තෝරන්න."; errorDiv.style.display = "block"; document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; return; }
+                if (type === "Mini" && (w >= 15 || h >= 13)) { errorDiv.innerHTML = "⚠️ මෙය විශාල සයිස් එකක් බැවින්, 'Market / Cake Bag' ලෙස තෝරන්න."; errorDiv.style.display = "block"; document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; return; }
+                let rawPrice = ((w + g + 1) * (h * 2 + g + 2)) * 0.085 + 25; 
+                if (type === 'Market' || type === 'Cake') rawPrice -= 10; 
+                if (rawPrice < 30) rawPrice = 30;
+                let finalPrice = getPsychologicalPrice(rawPrice); 
+                document.getElementById('c-price-display').innerText = `Rs. ${finalPrice}`; 
+                tempItem = { name: `Custom ${type} (${w}x${h}x${g})`, price: finalPrice };
+            } else { document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; }
+        }
+        function addCustomToCart() { if (tempItem.price > 0) { closeModals(); openQtyModal(tempItem.name, tempItem.price, ''); } else { alert("Please enter valid dimensions!"); } }
+
+        // --- POS Cart Logic ---
+        let cart = []; let tempItem = { name: '', price: 0 }; 
+        function openQtyModal(name, price, size) {
+            let n = size ? `${name} (${size})` : name; tempItem = {name: n, price: price};
+            document.getElementById('modalItemName').innerText = tempItem.name; document.getElementById('modalItemPrice').innerText = `Rs. ${price} per bag`; document.getElementById('selectedQty').value = 100; document.getElementById('itemLogo').value = ""; updateLiveTotal(); document.getElementById('qtyModal').style.display = 'flex';
+        }
+        function changeQty(amount) { let input = document.getElementById('selectedQty'); let val = parseInt(input.value) || 0; val += amount; if (val < 10) val = 10; input.value = val; updateLiveTotal(); }
+        
+        function updateLiveTotal() {
+            let qty = parseInt(document.getElementById('selectedQty').value) || 0; let baseP = tempItem.price; let discPerBag = (qty >= 200) ? (baseP >= 100 ? 5 : 3) : 0;
+            let subtotal = baseP * qty; let discTotal = discPerBag * qty; let finalTot = subtotal - discTotal;
+            document.getElementById('liveSubtotal').innerText = `Subtotal: Rs. ${subtotal.toLocaleString()}`; document.getElementById('liveDiscount').innerText = `Discount (Bulk): - Rs. ${discTotal.toLocaleString()}`; document.getElementById('liveFinalTotal').innerText = `Final Total: Rs. ${finalTot.toLocaleString()}`;
+        }
+
+        async function addToCart() {
+            let qty = parseInt(document.getElementById('selectedQty').value) || 100; let fileInput = document.getElementById('itemLogo');
+            let hasLogo = "No"; let base64 = ""; let mimeType = ""; let fileName = "";
+            if (fileInput.files.length > 0) { hasLogo = "Yes"; mimeType = fileInput.files[0].type; fileName = fileInput.files[0].name; showLoader("Processing Logo..."); base64 = await getBase64(fileInput.files[0]); hideLoader(); }
+            let disc = (qty>=200) ? (tempItem.price>=100?5:3) : 0; let fPrice = tempItem.price - disc;
+            cart.push({ name: tempItem.name, qty: qty, price: fPrice, total: fPrice * qty, logo: hasLogo, base64: base64, mimeType: mimeType, fileName: fileName }); updateCartBar(); closeModals();
+        }
+
+        function updateCartBar() {
+            let tBags = 0, finalTotalAmount = 0; cart.forEach(item => { tBags += item.qty; finalTotalAmount += item.total; });
+            document.getElementById('cartCount').innerText = `${tBags} Bags in Cart`; document.getElementById('cartTotal').innerText = `Rs. ${finalTotalAmount.toLocaleString('en-IN')}`;
+        }
+
+        function renderCart() {
+            let c = document.getElementById('cartItemsContainer'); let t = 0;
+            if(cart.length === 0){ c.innerHTML = "<p style='text-align:center;'>Cart is empty.</p>"; document.getElementById('cartFinalTotalDisplay').innerText = "Total: Rs. 0"; return; }
+            let html = "";
+            cart.forEach((item, i) => { t += item.total; html += `<div class="cart-item"><div><strong style="font-size:14px; color:#0f5132;">${item.name}</strong><br><span style="font-size:12px;">Rs. ${item.price} x ${item.qty} = <b>Rs. ${item.total.toLocaleString()}</b></span><br><span style="font-size:11px; color:#777;">Logo: ${item.logo}</span></div><div class="cart-qty-ctrl"><button class="cart-qty-btn" onclick="cartChange(${i}, -50)">-</button><span style="font-weight:bold;">${item.qty}</span><button class="cart-qty-btn" onclick="cartChange(${i}, 50)">+</button><button style="background:#d32f2f; color:white; border:none; border-radius:4px; padding:5px 8px; margin-left:10px;" onclick="cartRemove(${i})">X</button></div></div>`; });
+            c.innerHTML = html; document.getElementById('cartFinalTotalDisplay').innerText = `Total: Rs. ${t.toLocaleString()}`;
+        }
+        function cartChange(i, amt) { cart[i].qty += amt; if(cart[i].qty < 10) cart[i].qty = 10; cart[i].total = cart[i].qty * cart[i].price; renderCart(); updateCartBar(); }
+        function cartRemove(i) { cart.splice(i, 1); renderCart(); updateCartBar(); }
+
+        // --- ORDER FLOW (Quotation, Confirm, Cancel, Completed) ---
+        let activeOrders = JSON.parse(localStorage.getItem('of_active_orders')) || [];
+        let completedOrders = JSON.parse(localStorage.getItem('of_completed_orders')) || [];
+        let nextOrderId = parseInt(localStorage.getItem('of_next_id')) || 1400;
+
+        function createQuotation() {
+            if(cart.length===0) return alert("Cart empty");
+            let name = document.getElementById('custName').value; let phone = document.getElementById('custPhone').value; let addr = document.getElementById('custAddress').value;
+            if(!name || !phone) return alert("Name & Phone required!");
+            let tAmt = cart.reduce((sum, i) => sum + i.total, 0);
+            let oId = "ORD-0" + nextOrderId; nextOrderId++; localStorage.setItem('of_next_id', nextOrderId);
+            let orderObj = { id: oId, name: name, phone: phone, address: addr, items: [...cart], total: tAmt, status: 'pending', advance: 0, balance: tAmt, date: new Date().toLocaleDateString() };
+            activeOrders.unshift(orderObj); localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
+            
+            let msg = `*QUOTATION - ONE FACE Deals*\n\n📦 *Order ID:* ${oId}\n👤 *Customer:* ${name}\n📍 *Address:* ${addr}\n\n🛍️ *Items:*\n`;
+            cart.forEach((i, idx) => { msg += `${idx+1}. ${i.name} - ${i.qty}pcs (Rs.${i.total.toLocaleString()})\n`; });
+            msg += `\n💰 *GRAND TOTAL: Rs. ${tAmt.toLocaleString()}*`;
+            msg += BANK_DETAILS; // Bank details added here
+            
+            cart = []; updateCartBar(); document.getElementById('custName').value=""; document.getElementById('custPhone').value=""; document.getElementById('custAddress').value="";
+            switchView('view-orders'); window.open(`https://wa.me/${formatWA(phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function renderOrders() {
+            let c = document.getElementById('activeOrdersContainer');
+            if(activeOrders.length===0){ c.innerHTML="<p style='text-align:center;'>No active orders.</p>"; return; }
+            c.innerHTML = activeOrders.map((o, i) => {
+                let statusBadge = o.status === 'pending' ? `<span class="status-badge status-pending">Pending Advance</span>` : `<span class="status-badge status-confirmed">Confirmed</span>`;
+                let actionHtml = "";
+                if(o.status === 'pending') {
+                    actionHtml = `<button class="btn-action" onclick="openConfirmModal(${i})">✔️ Enter Advance & Sync</button><button class="btn-action" style="background:#d32f2f; margin-top:8px;" onclick="cancelOrder(${i})">❌ Cancel Order</button>`;
+                } else {
+                    actionHtml = `
+                    <p style="font-size:11px; margin:5px 0;">Advance: Rs.${o.advance.toLocaleString()} | Bal: <span style="color:#d32f2f; font-weight:bold;">Rs.${o.balance.toLocaleString()}</span></p>
+                    <div class="progress-grid">
+                        <button class="prog-btn" onclick="sendWAUpdate(${i}, 'Order Processing Started')">Start</button>
+                        <button class="prog-btn" onclick="sendWAUpdate(${i}, '20% Completed')">20%</button>
+                        <button class="prog-btn" onclick="sendWAUpdate(${i}, '40% Completed')">40%</button>
+                        <button class="prog-btn" onclick="sendWAUpdate(${i}, '60% Completed')">60%</button>
+                        <button class="prog-btn" onclick="sendWAUpdate(${i}, '80% Completed')">80%</button>
+                        <button class="prog-btn" style="background:#0f5132; color:white;" onclick="openTrackingModal(${i})">Done ✅</button>
+                    </div>
+                    <button class="btn-action" style="background:#ff9800; margin-top:8px; color:white;" onclick="markAsFullyPaid(${i})">💰 Full Payment Done</button>`;
+                }
+                return `<div class="order-card"><div class="order-header"><span style="font-weight:bold; color:#0f5132;">${o.id}</span>${statusBadge}</div><div style="font-size:13px; margin-bottom:10px;">👤 ${o.name} <br> 📞 ${o.phone} <br>💰 Total: <b>Rs. ${o.total.toLocaleString()}</b></div>${actionHtml}</div>`;
+            }).join('');
+        }
+
+        function renderCompleted() {
+            let c = document.getElementById('completedOrdersContainer');
+            if(completedOrders.length===0){ c.innerHTML="<p style='text-align:center;'>No completed orders.</p>"; return; }
+            c.innerHTML = completedOrders.map(o => `
+                <div class="order-card" style="border: 2px solid #0f5132; background: #f0fdf4;">
+                    <div class="order-header"><span style="font-weight:bold; color:#0f5132;">${o.id}</span><span class="status-badge" style="background:#0f5132; color:white;">DONE ✅</span></div>
+                    <div style="font-size:13px;">👤 ${o.name} <br> 📞 ${o.phone} <br>💰 Total Paid: <b>Rs. ${o.total.toLocaleString()}</b></div>
+                </div>`).join('');
+        }
+
+        function cancelOrder(i) {
+            if(confirm("Are you sure you want to cancel and remove this pending order?")) {
+                activeOrders.splice(i, 1); localStorage.setItem('of_active_orders', JSON.stringify(activeOrders)); renderOrders();
+            }
+        }
+
+        let currConfirmIdx = null;
+        function openConfirmModal(i) {
+            currConfirmIdx = i; let o = activeOrders[i];
+            document.getElementById('co-id').innerText = o.id + " - " + o.name;
+            document.getElementById('co-total').innerText = "Total: Rs. " + o.total.toLocaleString();
+            document.getElementById('co-advance').value = ""; document.getElementById('co-balance').value = o.total;
+            document.getElementById('confirmOrderModal').style.display = 'flex';
+        }
+        function calcBalance() { let adv = parseFloat(document.getElementById('co-advance').value)||0; document.getElementById('co-balance').value = (activeOrders[currConfirmIdx].total - adv); }
+        
+        async function processOrderConfirmation() {
+            let adv = parseFloat(document.getElementById('co-advance').value)||0; let o = activeOrders[currConfirmIdx];
+            o.advance = adv; o.balance = o.total - adv; o.status = 'confirmed';
+            localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
+            closeModals(); renderOrders(); showLoader("Syncing to Google Sheets...");
+            
+            let details = o.items.map(i => `${i.name} (${i.qty})`).join(" | ");
+            let payload = { action: "addOrder", sheetName: "Orders", rowData: [o.date, o.id, o.name, o.phone, o.address, details, o.total, o.advance, o.balance] };
+            let logoItem = o.items.find(i => i.base64 && i.base64 !== "");
+            if (logoItem) { payload.logoBase64 = logoItem.base64; payload.logoMimeType = logoItem.mimeType; payload.logoName = logoItem.fileName; }
+            await sendToGoogleSheets(payload);
+            
+            let month = document.getElementById('monthFilter').value; if(!monthlyData[month]) monthlyData[month] = {sales:0, profit:0, bags:0};
+            monthlyData[month].sales += o.total; monthlyData[month].profit += (o.total * 0.3);
+            o.items.forEach(item => monthlyData[month].bags += item.qty); hideLoader();
+
+            let msg = `*ORDER CONFIRMED - ONE FACE Deals* ✅\n\n📦 *Order ID:* ${o.id}\n💰 *Total:* Rs.${o.total.toLocaleString()}\n💵 *Advance Received:* Rs.${o.advance.toLocaleString()}\n⚖️ *Balance Due:* Rs.${o.balance.toLocaleString()}\n\nThank you! We will update you on the progress.`;
+            window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function sendWAUpdate(i, statusMsg) {
+            let o = activeOrders[i]; let msg = `*UPDATE: Order ${o.id}* 🔔\n\nHi ${o.name},\nStatus: *${statusMsg}*\n\nThank you! - ONE FACE Deals`;
+            window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        let currTrackIdx = null;
+        function openTrackingModal(i) {
+            currTrackIdx = i; document.getElementById('track-order-id').innerText = "Order: " + activeOrders[i].id;
+            document.getElementById('trackNo').value = ""; document.getElementById('trackingModal').style.display = 'flex';
+        }
+        
+        function sendDoneMessage() {
+            let tracking = document.getElementById('trackNo').value; let o = activeOrders[currTrackIdx];
+            
+            let msg = `*ORDER READY TO DISPATCH* ✅\n\nHi ${o.name},\nYour order ${o.id} is now complete and ready to dispatch!\n`;
+            if(tracking.trim() !== "") msg += `📦 *Parcel Tracking Number:* ${tracking}\n`;
+            msg += `\n💵 *Advance Paid:* Rs.${o.advance.toLocaleString()}\n⚖️ *Balance Due:* Rs.${o.balance.toLocaleString()} (Please settle the balance)`;
+            msg += BANK_DETAILS; // Bank details added here
+
+            closeModals(); window.open(`https://wa.me/${formatWA(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function markAsFullyPaid(i) {
+            if(confirm("Are you sure this order is fully paid? It will be moved to Completed Orders.")) {
+                let o = activeOrders[i];
+                o.status = 'completed'; o.advance = o.total; o.balance = 0; 
+                completedOrders.unshift(o); activeOrders.splice(i, 1);
+                localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
+                localStorage.setItem('of_completed_orders', JSON.stringify(completedOrders));
+                renderOrders(); renderCompleted();
+
+                let waPhone = formatWA(o.phone);
+                let msg = `*PAYMENT RECEIVED* ✅\n\nHi ${o.name},\nWe have successfully received your full payment for order ${o.id}.\n\nThank you so much for choosing ONE FACE Deals! ❤️`;
+                window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            }
+        }
+
+        // --- 🟢 Other Systems (Saved Locally to prevent data loss) ---
+        let monthlyData = {}; 
+        let expenses = JSON.parse(localStorage.getItem('of_expenses')) || []; 
+        let staff = JSON.parse(localStorage.getItem('of_staff')) || []; 
+        let savingsHistory = JSON.parse(localStorage.getItem('of_savings')) || []; 
+        let totalSavings = parseFloat(localStorage.getItem('of_total_savings')) || 0;
+
+        function updateDashboard() {
+            let month = document.getElementById('monthFilter').value; let data = monthlyData[month] || { sales: 0, profit: 0, bags: 0 };
+            document.getElementById('dashSales').innerText = "Rs. " + data.sales.toLocaleString(); document.getElementById('dashProfit').innerText = "Rs. " + data.profit.toLocaleString(); document.getElementById('dashBags').innerText = data.bags.toLocaleString();
+            let totalYearly = 0; for(let m in monthlyData) { totalYearly += monthlyData[m].profit; } document.getElementById('dashYearly').innerText = "Rs. " + totalYearly.toLocaleString();
+        }
+
+        function openModal(id, type = null) {
+            document.getElementById(id).style.display = 'flex';
+            if(id === 'savingsModal') { document.getElementById('savType').value = type; document.getElementById('savModalTitle').innerText = type === 'Credit' ? '➕ Add to Savings' : '➖ Withdraw Savings'; document.getElementById('savBtnAction').innerText = type === 'Credit' ? 'Deposit' : 'Withdraw'; document.getElementById('savBtnAction').style.background = type === 'Credit' ? '#0f5132' : '#d32f2f'; document.getElementById('savAmt').value = ''; document.getElementById('savNote').value = ''; }
+        }
+        
+        async function saveSavings() {
+            let type = document.getElementById('savType').value; let amt = parseFloat(document.getElementById('savAmt').value); let note = document.getElementById('savNote').value || (type + " Transaction");
+            if(!amt || amt <= 0) return; if(type === 'Debit' && amt > totalSavings) { alert("Insufficient savings!"); return; }
+            totalSavings += (type === 'Credit') ? amt : -amt; let dateStr = new Date().toLocaleDateString();
+            
+            savingsHistory.unshift({ type, amt, note, date: dateStr }); 
+            localStorage.setItem('of_savings', JSON.stringify(savingsHistory)); // Local Save
+            localStorage.setItem('of_total_savings', totalSavings); // Local Save
+            
+            closeModals(); renderSavings();
+            showLoader("Syncing Savings..."); let payload = { action: "addRecord", sheetName: "Savings", rowData: [dateStr, type, amt, note] }; await sendToGoogleSheets(payload); hideLoader();
+        }
+        function renderSavings() { document.getElementById('savingsBalDisplay').innerText = "Rs. " + totalSavings.toLocaleString(); let list = document.getElementById('savingsList'); if(savingsHistory.length === 0) { list.innerHTML = `<p style="text-align:center; color:#888;">No savings added yet.</p>`; return; } list.innerHTML = savingsHistory.map(s => `<div class="list-item"><div><div style="font-weight:bold;">${s.note}</div><div style="font-size:11px; color:#777;">${s.date}</div></div><div class="item-val ${s.type === 'Credit' ? 'plus' : ''}">${s.type === 'Credit' ? '+' : '-'} Rs. ${s.amt.toLocaleString()}</div></div>`).join(''); }
+
+        async function saveExpense() {
+            let cat = document.getElementById('expCat').value; let amt = document.getElementById('expAmt').value; let note = document.getElementById('expNote').value;
+            if(!amt) return; let dateStr = new Date().toLocaleDateString();
+            
+            expenses.unshift({ cat, amt, note, date: dateStr }); 
+            localStorage.setItem('of_expenses', JSON.stringify(expenses)); // Local Save
+            
+            closeModals(); renderExpenses();
+            showLoader("Syncing Expense..."); let payload = { action: "addRecord", sheetName: "Expenses", rowData: [dateStr, cat, amt, note] }; await sendToGoogleSheets(payload); hideLoader();
+        }
+        function renderExpenses() { let list = document.getElementById('expenseList'); if(expenses.length === 0) { list.innerHTML = `<p style="text-align:center; color:#888;">No expenses recorded.</p>`; return; } list.innerHTML = expenses.map(e => `<div class="list-item"><div><div style="font-weight:bold;">${e.cat}</div><div style="font-size:11px; color:#777;">${e.note} | ${e.date}</div></div><div class="item-val">- Rs. ${parseInt(e.amt).toLocaleString()}</div></div>`).join(''); }
+
+        async function saveStaff() {
+            let name = document.getElementById('stName').value; let role = document.getElementById('stRole').value; let phone = document.getElementById('stPhone').value; let salary = document.getElementById('stSalary').value;
+            if(!name || !salary) return; 
+            
+            staff.push({ name, role, phone, salary }); 
+            localStorage.setItem('of_staff', JSON.stringify(staff)); // Local Save
+            
+            closeModals(); renderStaff(); document.getElementById('stName').value = ''; document.getElementById('stPhone').value = ''; document.getElementById('stSalary').value = '';
+            showLoader("Syncing Staff Data..."); let payload = { action: "addRecord", sheetName: "Staff", rowData: [name, role, phone, salary] }; await sendToGoogleSheets(payload); hideLoader();
+        }
+        function renderStaff() { let list = document.getElementById('staffList'); if(staff.length === 0) { list.innerHTML = `<p style="text-align:center; color:#888;">No staff added.</p>`; return; } list.innerHTML = staff.map(s => `<div class="list-item"><div><div style="font-weight:bold; font-size:15px; color:#0f5132;">👤 ${s.name}</div><div style="font-size:11px; color:#777; margin-bottom:5px;">${s.role} | ${s.phone}</div><div style="font-size:12px; font-weight:bold; color:#ff6b00;">Salary: Rs. ${parseInt(s.salary).toLocaleString()}</div></div><button style="background:#e2e8f0; border:none; padding:5px 10px; border-radius:5px; font-weight:bold;">Edit</button></div>`).join(''); }
+
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
+        updateDashboard();
+    </script>   
+</body>
+</html>
