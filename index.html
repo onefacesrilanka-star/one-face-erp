@@ -148,7 +148,6 @@
             <button class="cat-btn" onclick="filterCategory('Cake', this)">Cake Bags</button>
         </div>
         <main class="products-grid">
-            <!-- 🟢 HxWxG (උසxපළලxපතුල) & Web Prices Updated 🟢 -->
             <div class="product-card custom-card" onclick="openCustomModal()">
                 <div style="font-size:30px;">✨</div><div style="font-size:12px; font-weight:bold; color:#ff6b00;">Custom Size & Print</div><div class="product-price">Calculate</div>
             </div>
@@ -207,7 +206,6 @@
         <div class="page-header">📐 Fabric Material Calculator</div>
         <div style="padding: 0 15px;">
             <div style="background: white; padding: 15px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 15px;">
-                <!-- 🟢 HxWxG (උසxපළලxපතුල) Updated here too 🟢 -->
                 <div class="input-group"><label>Bag Size: H x W x G (උස x පළල x පතුල)</label><div style="display: flex; gap: 5px;"><input type="number" id="calcH" placeholder="H" oninput="calculateFabric()"><input type="number" id="calcW" placeholder="W" oninput="calculateFabric()"><input type="number" id="calcG" placeholder="G" oninput="calculateFabric()"></div></div>
                 <div class="input-group"><label>Roll Width</label><input type="number" id="calcRoll" value="62.5" oninput="calculateFabric()"></div>
                 <div class="input-group"><label>Qty</label><input type="number" id="calcQty" oninput="calculateFabric()"></div>
@@ -247,7 +245,18 @@
         <div class="modal-content">
             <h3 id="modalItemName" style="margin-top:0; color: #0f5132;"></h3>
             <p style="color: #ff6b00; font-weight: bold; font-size: 18px; margin-bottom: 5px;" id="modalItemPrice"></p>
-            <div class="input-group" style="background: #f8fafc; padding: 10px; border-radius: 8px;"><label>🎨 Upload Logo</label><input type="file" id="itemLogo" style="font-size: 12px;"></div>
+            
+            <div class="input-group" style="background: #f8fafc; padding: 10px; border-radius: 8px;">
+                <label>🎨 Upload Logo</label>
+                <input type="file" id="itemLogo" style="font-size: 12px;">
+            </div>
+            
+            <!-- 🟢 Additional Price Input 🟢 -->
+            <div class="input-group" style="background: #fff3e0; padding: 10px; border-radius: 8px; border: 1px dashed #ff6b00;">
+                <label>✨ Additional Price per Bag (අමතර ප්‍රින්ට් ගාස්තුව)</label>
+                <input type="number" id="additionalPrice" placeholder="Rs. 0" value="0" oninput="updateLiveTotal()">
+            </div>
+
             <div class="qty-controls"><button class="qty-btn" onclick="changeQty(-50)">-</button><input type="number" id="selectedQty" class="qty-input" value="100" oninput="updateLiveTotal()"><button class="qty-btn" onclick="changeQty(50)">+</button></div>
             <div class="live-price-box"><div id="liveSubtotal">Subtotal: Rs. 0</div><div id="liveDiscount" style="color: #d32f2f; margin: 3px 0;">Discount: Rs. 0</div><div id="liveFinalTotal" style="font-size: 16px; font-weight: bold; color: #0f5132;">Final Total: Rs. 0</div></div>
             <div class="modal-btns"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-save" onclick="addToCart()">Add to Cart</button></div>
@@ -285,7 +294,6 @@
                 </select>
             </div>
             <div class="input-group">
-                <!-- 🟢 HxWxG (උසxපළලxපතුල) Updated 🟢 -->
                 <label>Size (Inches): H x W x G (උස x පළල x පතුල)</label>
                 <div style="display: flex; gap: 5px;">
                     <input type="number" id="c-h" placeholder="H" oninput="calcCustom()">
@@ -344,18 +352,15 @@
         function getBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onload = () => resolve(reader.result.split(',')[1]); reader.onerror = error => reject(error); }); }
         function formatWA(phone) { let c = phone.replace(/\D/g, ''); if(c.startsWith('0')) c = '94' + c.substring(1); return c; }
 
-        // 🟢 Direct to WhatsApp Business App 🟢
         function openWhatsApp(phone, msg) {
             let isAndroid = /Android/i.test(navigator.userAgent);
             if(isAndroid) {
-                // Forces WhatsApp Business to open on Android
                 window.location.href = `intent://send?phone=${phone}&text=${encodeURIComponent(msg)}#Intent;package=com.whatsapp.w4b;scheme=whatsapp;end;`;
             } else {
                 window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
             }
         }
 
-        // --- Navigation ---
         function toggleSidebar() { document.getElementById('mainSidebar').classList.toggle('open'); let o = document.getElementById('sidebarOverlay'); o.style.display = o.style.display === 'block' ? 'none' : 'block'; }
         function switchView(viewId) {
             document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active')); document.getElementById(viewId).classList.add('active');
@@ -372,7 +377,6 @@
         }
         function filterCategory(cat, btn) { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.product-card:not(.custom-card)').forEach(item => { item.style.display = (cat === 'All' || item.classList.contains('item-' + cat)) ? 'block' : 'none'; }); }
 
-        // --- 📐 Fabric Calculator ---
         function calculateFabric() {
             let h = parseFloat(document.getElementById('calcH').value)||0; let w = parseFloat(document.getElementById('calcW').value)||0; let g = parseFloat(document.getElementById('calcG').value)||0;
             let rollW = parseFloat(document.getElementById('calcRoll').value)||62.5; let qty = parseFloat(document.getElementById('calcQty').value)||0; let price = parseFloat(document.getElementById('calcPrice').value)||0;
@@ -390,7 +394,6 @@
             } else { document.getElementById('resMPerBag').innerText = "0.000 m"; document.getElementById('resTotalM').innerText = "0.00 m"; document.getElementById('resTotalCost').innerText = "Rs. 0.00"; }
         }
 
-        // --- Custom Bag Logic (Updated to Web Version Pricing + HxWxG) ---
         function getPsychologicalPrice(val) { let rounded = Math.round(val); let rem = rounded % 10; if (rem <= 1) return rounded - rem - 1; if (rem <= 6) return rounded - rem + 4; return rounded - rem + 9; }
         
         function openCustomModal() { document.getElementById('c-h').value = ''; document.getElementById('c-w').value = ''; document.getElementById('c-g').value = ''; document.getElementById('c-price-display').innerText = 'Rs. 0'; document.getElementById('c-error-msg').style.display = 'none'; document.getElementById('customModal').style.display='flex'; }
@@ -406,63 +409,59 @@
                 if ((type === "Market" || type === "Cake") && (w <= 11 && h <= 12 && g <= 5)) { errorDiv.innerHTML = "⚠️ මෙය කුඩා සයිස් එකක් බැවින්, 'Mini Bag' ලෙස තෝරන්න."; errorDiv.style.display = "block"; document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; return; }
                 if (type === "Mini" && (w >= 15 || h >= 13 || g >= 6)) { errorDiv.innerHTML = "⚠️ මෙය විශාල සයිස් එකක් බැවින්, 'Market / Cake Bag' ලෙස තෝරන්න."; errorDiv.style.display = "block"; document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; return; }
                 
-                // Standard sizes map to match the web strictly
-                const standardPrices = {
-                    "Mini_8x6x3": 44,
-                    "Mini_10x8x3": 49,
-                    "Mini_12x10x4": 64,
-                    "Mini_12x10x5": 69,
-                    "Market_13x15x6": 83,
-                    "Market_17x15x5": 93,
-                    "Market_17x15x8": 108,
-                    "Market_17x15x10": 118,
-                    "Cake_7x10x10": 68,
-                    "Cake_7x11x11": 73,
-                    "Cake_10x10x10": 78,
-                    "Cake_7x13x13": 88,
-                    "Cake_13x13x13": 113,
-                    "Cake_12x15x15": 128
-                };
-                
+                const standardPrices = { "Mini_8x6x3": 44, "Mini_10x8x3": 49, "Mini_12x10x4": 64, "Mini_12x10x5": 69, "Market_13x15x6": 83, "Market_17x15x5": 93, "Market_17x15x8": 108, "Market_17x15x10": 118, "Cake_7x10x10": 68, "Cake_7x11x11": 73, "Cake_10x10x10": 78, "Cake_7x13x13": 88, "Cake_13x13x13": 113, "Cake_12x15x15": 128 };
                 let lookupKey = `${type}_${h}x${w}x${g}`;
                 let finalPrice;
                 
-                if (standardPrices[lookupKey]) {
-                    finalPrice = standardPrices[lookupKey];
-                } else {
-                    let area = (w + g + 1) * (h * 2 + g + 2);
-                    let rawPrice = area * 0.085 + 25; 
-                    if (type === 'Market' || type === 'Cake') rawPrice -= 6; // Web logic applies -6 for market/cake
-                    if (rawPrice < 30) rawPrice = 30;
-                    finalPrice = getPsychologicalPrice(rawPrice); 
+                if (standardPrices[lookupKey]) { finalPrice = standardPrices[lookupKey]; } else {
+                    let area = (w + g + 1) * (h * 2 + g + 2); let rawPrice = area * 0.085 + 25; 
+                    if (type === 'Market' || type === 'Cake') rawPrice -= 6; 
+                    if (rawPrice < 30) rawPrice = 30; finalPrice = getPsychologicalPrice(rawPrice); 
                 }
-                
-                document.getElementById('c-price-display').innerText = `Rs. ${finalPrice}`; 
-                tempItem = { name: `Custom ${type} (${h}x${w}x${g})`, price: finalPrice };
+                document.getElementById('c-price-display').innerText = `Rs. ${finalPrice}`; tempItem = { name: `Custom ${type} (${h}x${w}x${g})`, price: finalPrice };
             } else { document.getElementById('c-price-display').innerText = 'Rs. 0'; tempItem.price = 0; }
         }
         function addCustomToCart() { if (tempItem.price > 0) { closeModals(); openQtyModal(tempItem.name, tempItem.price, ''); } else { alert("Please enter valid dimensions!"); } }
 
         // --- POS Cart Logic ---
         let cart = []; let tempItem = { name: '', price: 0 }; 
+        
+        // 🟢 අලුතින් යාවත්කාලීන කළ openQtyModal එක 🟢
         function openQtyModal(name, price, size) {
             let n = size ? `${name} (${size})` : name; tempItem = {name: n, price: price};
-            document.getElementById('modalItemName').innerText = tempItem.name; document.getElementById('modalItemPrice').innerText = `Rs. ${price} per bag`; document.getElementById('selectedQty').value = 100; document.getElementById('itemLogo').value = ""; updateLiveTotal(); document.getElementById('qtyModal').style.display = 'flex';
+            document.getElementById('modalItemName').innerText = tempItem.name; document.getElementById('modalItemPrice').innerText = `Rs. ${price} per bag`; document.getElementById('selectedQty').value = 100; document.getElementById('itemLogo').value = ""; 
+            document.getElementById('additionalPrice').value = "0"; 
+            updateLiveTotal(); document.getElementById('qtyModal').style.display = 'flex';
         }
         function changeQty(amount) { let input = document.getElementById('selectedQty'); let val = parseInt(input.value) || 0; val += amount; if (val < 10) val = 10; input.value = val; updateLiveTotal(); }
         
+        // 🟢 අලුතින් යාවත්කාලීන කළ updateLiveTotal එක 🟢
         function updateLiveTotal() {
-            let qty = parseInt(document.getElementById('selectedQty').value) || 0; let baseP = tempItem.price; let discPerBag = (qty >= 200) ? (baseP >= 100 ? 5 : 3) : 0;
+            let qty = parseInt(document.getElementById('selectedQty').value) || 0; 
+            let addPrice = parseFloat(document.getElementById('additionalPrice').value) || 0; 
+            let baseP = tempItem.price + addPrice; 
+            
+            let discPerBag = (qty >= 200) ? (baseP >= 100 ? 5 : 3) : 0;
             let subtotal = baseP * qty; let discTotal = discPerBag * qty; let finalTot = subtotal - discTotal;
+            
             document.getElementById('liveSubtotal').innerText = `Subtotal: Rs. ${subtotal.toLocaleString()}`; document.getElementById('liveDiscount').innerText = `Discount (Bulk): - Rs. ${discTotal.toLocaleString()}`; document.getElementById('liveFinalTotal').innerText = `Final Total: Rs. ${finalTot.toLocaleString()}`;
         }
 
+        // 🟢 අලුතින් යාවත්කාලීන කළ addToCart එක 🟢
         async function addToCart() {
             let qty = parseInt(document.getElementById('selectedQty').value) || 100; let fileInput = document.getElementById('itemLogo');
+            let addPrice = parseFloat(document.getElementById('additionalPrice').value) || 0; 
+            
             let hasLogo = "No"; let base64 = ""; let mimeType = ""; let fileName = "";
             if (fileInput.files.length > 0) { hasLogo = "Yes"; mimeType = fileInput.files[0].type; fileName = fileInput.files[0].name; showLoader("Processing Logo..."); base64 = await getBase64(fileInput.files[0]); hideLoader(); }
-            let disc = (qty>=200) ? (tempItem.price>=100?5:3) : 0; let fPrice = tempItem.price - disc;
-            cart.push({ name: tempItem.name, qty: qty, price: fPrice, total: fPrice * qty, logo: hasLogo, base64: base64, mimeType: mimeType, fileName: fileName }); updateCartBar(); closeModals();
+            
+            let finalBase = tempItem.price + addPrice; 
+            let disc = (qty>=200) ? (finalBase>=100?5:3) : 0; 
+            let fPrice = finalBase - disc; 
+            
+            let finalName = addPrice > 0 ? tempItem.name + " (+Print)" : tempItem.name; 
+            
+            cart.push({ name: finalName, qty: qty, price: fPrice, total: fPrice * qty, logo: hasLogo, base64: base64, mimeType: mimeType, fileName: fileName }); updateCartBar(); closeModals();
         }
 
         function updateCartBar() {
@@ -505,7 +504,6 @@
             cart = []; updateCartBar(); document.getElementById('custName').value=""; document.getElementById('custPhone').value=""; document.getElementById('custAddress').value="";
             switchView('view-orders'); 
             
-            // Send via WA Business
             openWhatsApp(formatWA(phone), msg);
         }
 
@@ -614,7 +612,6 @@
             }
         }
 
-        // --- 🟢 Auto-Calculating Dashboard 🟢 ---
         function updateDashboard() {
             let selectedMonth = document.getElementById('monthFilter').value;
             let mSales = 0, mProfit = 0, mBags = 0, yProfit = 0;
@@ -641,7 +638,6 @@
             document.getElementById('dashYearly').innerText = "Rs. " + yProfit.toLocaleString('en-IN');
         }
 
-        // --- Other Systems ---
         let expenses = JSON.parse(localStorage.getItem('of_expenses')) || []; 
         let staff = JSON.parse(localStorage.getItem('of_staff')) || []; 
         let savingsHistory = JSON.parse(localStorage.getItem('of_savings')) || []; 
@@ -692,7 +688,6 @@
 
         function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
         
-        // 🟢 Auto-Select Current Month on App Load 🟢
         document.addEventListener("DOMContentLoaded", () => {
             let currentMonth = new Date().toLocaleString('en-US', { month: 'short' });
             let dropdown = document.getElementById('monthFilter');
