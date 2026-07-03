@@ -334,6 +334,10 @@
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyafDYBWE61s7jQTINXUug_92yjQ8A3OWqg2Yi6toeqlBWswhBYpyjW5RLRo2rGx4Tz/exec";
 
         const BANK_DETAILS = `\n\n🏦 *Bank Details*\nBank: Sampath Bank PLC\nAccount No: 108052368305\nAccount Name: ONE FACE Deals\nBranch: Hatton\n\n*සැ.යු :- මුදල් යොමු කර රිසිට් පත අප වෙත එවන්න.*\n\n📞 *Contact Info:* 077 089 5001 (ONE FACE Deals)`;
+const PAYMENT_POLICY = `\n\n⚠️ *Payment Policy (ගෙවීම් ප්‍රතිපත්තිය / கட்டணக் கொள்கை)*\n\n` +
+`[සිංහල]\nඅප ආයතනය විසින් ඔබගේ අවශ්‍යතාවය මතම පමණක් Custom Printed බෑග් නිෂ්පාදනය කරන බැවින්, ඒවා වෙනත් අයෙකුට අලෙවි කළ නොහැක. ඒ හේතුවෙන් අප ආයතනය Cash on Delivery (COD) පහසුකම ලබා නොදෙන බව කරුණාවෙන් සලකන්න.\nනිෂ්පාදන කටයුතු ආරම්භ කිරීම සඳහා 50% ක අත්තිකාරම් මුදලක් හෝ සම්පූර්ණ මුදල බැර කර, එහි රිසිට්පත, Screenshot එකක් හෝ PDF එකක් අප වෙත එවන්න. මුදල් බැර කිරීමේදී කරුණාකර ඔබගේ ආයතනයේ නම Reference එක ලෙස සඳහන් කිරීමට කාරුණික වන්න.\nඔබ 50% ක අත්තිකාරම් මුදලක් ගෙවා ඇත්නම්, නිෂ්පාදන කටයුතු අවසන් වූ පසු අප ඒ බව ඔබට දැනුම් දෙන අතර, ඉන් අනතුරුව ඉතිරි මුදල බැර කළ හැක. විශ්වාසවන්ත සේවාවක් ලබා දීමට ONE FACE Deals අප නිරන්තරයෙන් කැපවී සිටින්නෙමු. ❤️\n\n` +
+`[English]\nSince we manufacture custom-printed bags specifically for your brand, they cannot be sold to anyone else. Therefore, please kindly note that we do not offer Cash on Delivery (COD) facilities.\nTo commence production, please deposit a 50% advance payment or the full amount and send us the receipt (Screenshot or PDF). Please ensure to mention your company name as the reference when transferring the funds.\nIf you have paid a 50% advance, you can settle the remaining balance once we notify you that the production is completed. ONE FACE Deals is always committed to providing you with a reliable and trustworthy service. ❤️\n\n` +
+`[தமிழ்]\nநாங்கள் பிரத்தியேகமாக அச்சிடப்பட்ட பைகளை (Custom Printed Bags) உங்களுக்காகவே தயாரிப்பதால், அவற்றை வேறு எவருக்கும் விற்க முடியாது. எனவே, Cash on Delivery (COD) வசதி வழங்கப்பட மாட்டாது என்பதை தயவுசெய்து கவனத்தில் கொள்ளவும்.\nஉற்பத்திப் பணிகளைத் தொடங்க, 50% முன்கூட்டிய கட்டணம் (Advance) அல்லது முழுத் தொகையையும் வைப்பிலிட்டு, அதற்கான ரசீதை (Screenshot அல்லது PDF) எங்களுக்கு அனுப்பவும். பணத்தை வைப்பிலிடும் போது உங்கள் நிறுவனத்தின் பெயரை Reference ஆக தவறாமல் குறிப்பிடவும்.\nநீங்கள் 50% முன்கூட்டிய கட்டணம் செலுத்தியிருந்தால், உற்பத்தி முடிவடைந்ததும் நாங்கள் உங்களுக்கு அறிவிப்போம், அதன் பின் நீங்கள் மீதித் தொகையைச் செலுத்தலாம். நம்பகமான சேவையை வழங்குவதில் ONE FACE Deals எப்போதும் அர்ப்பணிப்புடன் உள்ளது. ❤️`;
 
         function showLoader(text) { document.getElementById('loaderText').innerText = text; document.getElementById('globalLoader').style.display = 'flex'; }
         function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
@@ -485,27 +489,31 @@
         let nextOrderId = parseInt(localStorage.getItem('of_next_id')) || 1400;
 
         function createQuotation() {
-            if(cart.length===0) return alert("Cart empty");
-            let name = document.getElementById('custName').value; let phone = document.getElementById('custPhone').value; let addr = document.getElementById('custAddress').value;
-            if(!name || !phone) return alert("Name & Phone required!");
-            
-            let currentMonthStr = new Date().toLocaleString('en-US', { month: 'short' });
-            let tAmt = cart.reduce((sum, i) => sum + i.total, 0);
-            let oId = "ORD-0" + nextOrderId; nextOrderId++; localStorage.setItem('of_next_id', nextOrderId);
-            
-            let orderObj = { id: oId, name: name, phone: phone, address: addr, items: [...cart], total: tAmt, status: 'pending', advance: 0, balance: tAmt, date: new Date().toLocaleDateString(), month: currentMonthStr };
-            activeOrders.unshift(orderObj); localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
-            
-            let msg = `*QUOTATION - ONE FACE Deals*\n\n📦 *Order ID:* ${oId}\n👤 *Customer:* ${name}\n📍 *Address:* ${addr}\n\n🛍️ *Items:*\n`;
-            cart.forEach((i, idx) => { msg += `${idx+1}. ${i.name} - ${i.qty}pcs (Rs.${i.total.toLocaleString()})\n`; });
-            msg += `\n💰 *GRAND TOTAL: Rs. ${tAmt.toLocaleString()}*`;
-            msg += BANK_DETAILS; 
-            
-            cart = []; updateCartBar(); document.getElementById('custName').value=""; document.getElementById('custPhone').value=""; document.getElementById('custAddress').value="";
-            switchView('view-orders'); 
-            
-            openWhatsApp(formatWA(phone), msg);
-        }
+    if(cart.length===0) return alert("Cart empty");
+    let name = document.getElementById('custName').value; let phone = document.getElementById('custPhone').value; let addr = document.getElementById('custAddress').value;
+    if(!name || !phone) return alert("Name & Phone required!");
+    
+    let currentMonthStr = new Date().toLocaleString('en-US', { month: 'short' });
+    let tAmt = cart.reduce((sum, i) => sum + i.total, 0);
+    let oId = "ORD-0" + nextOrderId; nextOrderId++; localStorage.setItem('of_next_id', nextOrderId);
+    
+    let orderObj = { id: oId, name: name, phone: phone, address: addr, items: [...cart], total: tAmt, status: 'pending', advance: 0, balance: tAmt, date: new Date().toLocaleDateString(), month: currentMonthStr };
+    activeOrders.unshift(orderObj); localStorage.setItem('of_active_orders', JSON.stringify(activeOrders));
+    
+    let msg = `*QUOTATION - ONE FACE Deals*\n\n📦 *Order ID:* ${oId}\n👤 *Customer:* ${name}\n📍 *Address:* ${addr}\n\n🛍️ *Items:*\n`;
+    cart.forEach((i, idx) => { msg += `${idx+1}. ${i.name} - ${i.qty}pcs (Rs.${i.total.toLocaleString()})\n`; });
+    msg += `\n💰 *GRAND TOTAL: Rs. ${tAmt.toLocaleString()}*`;
+    
+    // 🟢 මෙතනින් තමයි අලුත් මැසේජ් එකයි බෑන්ක් ඩීටේල්ස් එකයි ඇඩ් වෙන්නේ
+    msg += PAYMENT_POLICY; 
+    msg += BANK_DETAILS; 
+    
+    cart = []; updateCartBar(); document.getElementById('custName').value=""; document.getElementById('custPhone').value=""; document.getElementById('custAddress').value="";
+    switchView('view-orders'); 
+    
+    openWhatsApp(formatWA(phone), msg);
+}
+
 
         function renderOrders() {
             let c = document.getElementById('activeOrdersContainer');
